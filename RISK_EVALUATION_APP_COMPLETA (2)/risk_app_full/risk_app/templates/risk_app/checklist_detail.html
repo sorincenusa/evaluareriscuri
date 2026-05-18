@@ -1,0 +1,55 @@
+{% extends 'risk_app/base.html' %}
+
+{% block title %}{{ checklist.name }} - Evaluare Riscuri SSM{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <nav class="text-sm text-gray-500 mb-4">
+        <a href="{% url 'checklist_list' %}" class="hover:text-blue-600">Liste de verificare</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-900">{{ checklist.name }}</span>
+    </nav>
+
+    <div class="flex justify-between items-start mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">{{ checklist.name }}</h1>
+            {% if checklist.description %}
+            <p class="text-gray-600 mt-1">{{ checklist.description }}</p>
+            {% endif %}
+        </div>
+        <a href="{% url 'checklist_item_create' checklist.pk %}" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+            <i class="fas fa-plus mr-2"></i>Adaugă element
+        </a>
+    </div>
+
+    {% for component, items in items_by_component.items %}
+    {% if items %}
+    <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+        <h2 class="text-lg font-semibold text-gray-900 mb-4">{{ component.name }}</h2>
+        <div class="space-y-3">
+            {% for item in items %}
+            <div class="p-3 border border-gray-200 rounded-lg">
+                <p class="text-sm text-gray-900">{{ item.description }}</p>
+                <div class="flex items-center gap-4 mt-2 text-xs text-gray-500">
+                    <span>{{ item.risk_type.name }}</span>
+                    <span>G={{ item.default_severity }}</span>
+                    <span>P={{ item.default_probability }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+    {% endfor %}
+
+    {% if checklist.items.count == 0 %}
+    <div class="bg-white rounded-lg shadow-sm p-12 text-center">
+        <i class="fas fa-clipboard-list text-6xl text-gray-300 mb-4"></i>
+        <h3 class="text-xl font-medium text-gray-900 mb-2">Lista este goală</h3>
+        <a href="{% url 'checklist_item_create' checklist.pk %}" class="text-purple-600 hover:underline">
+            Adaugă primul element
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

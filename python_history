@@ -1,0 +1,29 @@
+from risk_app.models import RiskComponent, RiskType
+# Adaugă tipuri de risc care lipsesc
+comp_mijloace = RiskComponent.objects.get(name='Mijloace de producție')
+new_types = ['De natură electrică', 'De natură mecanică', 'De natură termică', 'De natură chimică']
+for t in new_types:
+    RiskType.objects.get_or_create(component=comp_mijloace, name=t)
+comp_mediu = RiskComponent.objects.get(name='Mediul de muncă')  
+new_types_mediu = ['De natură fizică', 'De natură chimică', 'De natură biologică']
+for t in new_types_mediu:
+    RiskType.objects.get_or_create(component=comp_mediu, name=t)
+comp_sarcini = RiskComponent.objects.get(name='Sarcini de muncă')
+new_types_sarcini = ['De conținut', 'De solicitări psiho-fizice']
+for t in new_types_sarcini:
+    RiskType.objects.get_or_create(component=comp_sarcini, name=t)
+print("Done! Tipuri adăugate.")
+exit()
+python manage.py changepassword sorincenusa
+cd
+exit
+exit()
+u = User.objects.get(username='demo')
+  u = User.objects.get(username='demo') u.set_password('ParolaNoua123!') u.save() exit()
+  u = User.objects.get(username='demo') u.set_password('ParolaNoua123!') u.save() exit()u = User.objects.get(username='demo')
+u = User.objects.get(username='demo')
+from django.contrib.auth.models import User
+u = User.objects.get(username='demo')
+u.set_password('ParolaNoua123!')
+u.save()
+exit()

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Raport Evaluare Riscuri - {{ company.name }}</title>
+</head>
+<body>
+    <h1>RAPORT COMPLET EVALUAREA RISCURILOR PROFESIONALE</h1>
+    
+    <h2>Date Companie</h2>
+    <table>
+        <tr><td><strong>Denumire:</strong></td><td>{{ company.name }}</td></tr>
+        <tr><td><strong>Cod CAEN:</strong></td><td>{{ company.caen_code|default:"-" }}</td></tr>
+        <tr><td><strong>CUI:</strong></td><td>{{ company.cui|default:"-" }}</td></tr>
+        <tr><td><strong>Adresă:</strong></td><td>{{ company.address|default:"-" }}</td></tr>
+        <tr><td><strong>Data raportului:</strong></td><td>{{ generation_date }}</td></tr>
+    </table>
+    
+    <h2>Comisia de Evaluare</h2>
+    <table>
+        <tr>
+            <th>Nume</th>
+            <th>Funcție</th>
+            <th>Calificare</th>
+        </tr>
+        {% for member in committee_members %}
+        <tr>
+            <td>{{ member.name }}</td>
+            <td>{{ member.get_role_display }}</td>
+            <td>{{ member.qualification|default:"-" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    
+    <h2>Nivel Global de Risc - Companie</h2>
+    <div class="formula">
+        <p class="formula-result">
+            <strong>NGR Inițial: {{ company_ngr }}</strong> | 
+            <strong>NGR Rezidual: {{ company_residual_ngr }}</strong>
+        </p>
+    </div>
+    <div class="{{ company_interpretation_class }}">
+        <p>{{ company_interpretation }}</p>
+    </div>
+    
+    {% for wp_data in workplaces_data %}
+    <div class="page-break"></div>
+    
+    <h2>{{ wp_data.workplace.title }}</h2>
+    <p><strong>Locație:</strong> {{ wp_data.workplace.location|default:"-" }}</p>
+    <p><strong>Nr. lucrători:</strong> {{ wp_data.workplace.workers_count }} | <strong>Ore/zi:</strong> {{ wp_data.workplace.hours_per_day }}</p>
+    
+    <h3>Factori de Risc</h3>
+    <table>
+        <tr>
+            <th>F#</th>
+            <th>Componentă</th>
+            <th>Descriere</th>
+            <th>G</th>
+            <th>P</th>
+            <th>R</th>
+            <th>RR</th>
+        </tr>
+        {% for item in wp_data.factors_with_measures %}
+        <tr class="{{ item.risk_class }}">
+            <td>F{{ item.factor.order_index }}</td>
+            <td>{{ item.factor.component.name }}</td>
+            <td>{{ item.factor.description|truncatewords:15 }}</td>
+            <td>{{ item.factor.severity }}</td>
+            <td>{{ item.factor.probability }}</td>
+            <td><strong>{{ item.factor.risk_value }}</strong></td>
+            <td><strong>{{ item.factor.residual_risk_value }}</strong></td>
+        </tr>
+        {% endfor %}
+    </table>
+    
+    <p>
+        <strong>NGR Inițial:</strong> {{ wp_data.ngr }} | 
+        <strong>NGR Rezidual:</strong> {{ wp_data.residual_ngr }}
+    </p>
+    
+    <h3>Măsuri de Prevenire</h3>
+    <table>
+        <tr>
+            <th>F#</th>
+            <th>Măsură</th>
+            <th>Responsabil</th>
+        </tr>
+        {% for item in wp_data.factors_with_measures %}
+        {% for measure in item.measures %}
+        <tr>
+            <td>F{{ item.factor.order_index }}</td>
+            <td>{{ measure.description }}</td>
+            <td>{{ measure.responsible|default:"-" }}</td>
+        </tr>
+        {% endfor %}
+        {% endfor %}
+    </table>
+    {% endfor %}
+    
+    <div class="signature-area">
+        <p><strong>Întocmit de comisia de evaluare</strong></p>
+        <p>Data: {{ generation_date }}</p>
+    </div>
+</body>
+</html>

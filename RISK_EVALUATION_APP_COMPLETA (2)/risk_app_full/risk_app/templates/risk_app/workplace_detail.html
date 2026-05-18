@@ -1,0 +1,276 @@
+{% extends 'risk_app/base.html' %}
+
+{% block title %}{{ workplace.title }} - Evaluare Riscuri SSM{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <nav class="text-sm text-gray-500 mb-4">
+        <a href="{% url 'company_detail' workplace.company.pk %}" class="hover:text-blue-600">{{ workplace.company.name }}</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-900">{{ workplace.title }}</span>
+    </nav>
+
+    <div class="flex justify-between items-start mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">{{ workplace.title }}</h1>
+            <p class="text-gray-600 mt-1">{{ workplace.location }}</p>
+            <div class="flex items-center gap-4 mt-2 text-sm text-gray-500">
+                <span><i class="fas fa-users mr-1"></i> {{ workplace.workers_count }} lucrători</span>
+                <span><i class="fas fa-clock mr-1"></i> {{ workplace.hours_per_day }} ore/zi</span>
+            </div>
+        </div>
+        <div class="flex gap-2">
+            <a href="{% url 'workplace_edit' workplace.pk %}" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+                <i class="fas fa-edit mr-1"></i> Editează
+            </a>
+            <a href="{% url 'generate_report_workplace' workplace.pk %}" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                <i class="fas fa-file-pdf mr-1"></i> PDF
+            </a>
+        </div>
+    </div>
+
+    <div class="flex gap-3 mb-6">
+        <a href="{% url 'risk_factor_create' workplace.pk %}" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+            <i class="fas fa-plus mr-2"></i>Adaugă factor de risc
+        </a>
+        <a href="{% url 'import_checklist' workplace.pk %}" class="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+            <i class="fas fa-list-check mr-2"></i>Import din listă
+        </a>
+    </div>
+
+    <!-- Tabs -->
+    <div class="bg-white rounded-lg shadow-sm mb-6" x-data="{ activeTab: 'all' }">
+        <div class="border-b border-gray-200">
+            <nav class="flex -mb-px overflow-x-auto">
+                <button @click="activeTab = 'all'"
+                        :class="activeTab === 'all' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-6 border-b-2 font-medium text-sm whitespace-nowrap">
+                    Toți factorii
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full bg-gray-100">{{ all_factors.count }}</span>
+                </button>
+                {% for component, factors in factors_by_component.items %}
+                <button @click="activeTab = 'comp_{{ component.pk }}'"
+                        :class="activeTab === 'comp_{{ component.pk }}' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                        class="py-4 px-6 border-b-2 font-medium text-sm whitespace-nowrap">
+                    {{ component.name }}
+                    <span class="ml-2 px-2 py-0.5 text-xs rounded-full bg-gray-100">{{ factors.count }}</span>
+                </button>
+                {% endfor %}
+            </nav>
+        </div>
+
+        <!-- All factors -->
+        <div x-show="activeTab === 'all'" class="p-4">
+            {% if all_factors %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">F#</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Componentă</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Factor de Risc</th>
+                            <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">G</th>
+                            <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">P</th>
+                            <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">R</th>
+                            <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">GR</th>
+                            <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">PR</th>
+                            <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">RR</th>
+                            <th class="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase">Acțiuni</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for factor in all_factors %}
+                        <tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='{% url 'risk_factor_edit' factor.pk %}'">
+                            <td class="px-3 py-3 text-sm font-medium">F{{ factor.order_index }}</td>
+                            <td class="px-3 py-3 text-sm text-gray-600">{{ factor.component.name }}</td>
+                            <td class="px-3 py-3 text-sm text-gray-900 max-w-md">
+                                <span class="line-clamp-2">{{ factor.description }}</span>
+                            </td>
+                            <td class="px-3 py-3 text-center text-sm">{{ factor.severity }}</td>
+                            <td class="px-3 py-3 text-center text-sm">{{ factor.probability }}</td>
+                            <td class="px-3 py-3 text-center">
+                                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold
+                                    {% if factor.risk_value >= 5 %}bg-red-100 text-red-800
+                                    {% elif factor.risk_value >= 3 %}bg-yellow-100 text-yellow-800
+                                    {% else %}bg-green-100 text-green-800{% endif %}">
+                                    {{ factor.risk_value }}
+                                </span>
+                            </td>
+                            <td class="px-3 py-3 text-center text-sm text-blue-600">{{ factor.residual_severity|default:"-" }}</td>
+                            <td class="px-3 py-3 text-center text-sm text-blue-600">{{ factor.residual_probability|default:"-" }}</td>
+                            <td class="px-3 py-3 text-center">
+                                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold
+                                    {% if factor.residual_risk_value >= 5 %}bg-red-100 text-red-800
+                                    {% elif factor.residual_risk_value >= 3 %}bg-yellow-100 text-yellow-800
+                                    {% else %}bg-green-100 text-green-800{% endif %}">
+                                    {{ factor.residual_risk_value }}
+                                </span>
+                            </td>
+                            <td class="px-3 py-3 text-right text-sm" onclick="event.stopPropagation()">
+                                <a href="{% url 'risk_factor_edit' factor.pk %}" class="text-blue-600 hover:text-blue-800 mr-2">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'risk_factor_delete' factor.pk %}" class="text-red-600 hover:text-red-800">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-8 text-gray-500">
+                <i class="fas fa-clipboard-list text-4xl mb-3"></i>
+                <p>Nu există factori de risc identificați.</p>
+                <a href="{% url 'risk_factor_create' workplace.pk %}" class="text-blue-600 hover:underline">
+                    Adaugă primul factor de risc
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Per component tabs -->
+        {% for component, factors in factors_by_component.items %}
+        <div x-show="activeTab === 'comp_{{ component.pk }}'" class="p-4">
+            {% if factors %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">F#</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tip Risc</th>
+                            <th class="px-3 py-3 text-left text-xs font-medium text-gray-500 uppercase">Factor de Risc</th>
+                            <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">G</th>
+                            <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">P</th>
+                            <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">R</th>
+                            <th class="px-3 py-3 text-center text-xs font-medium text-gray-500 uppercase">RR</th>
+                            <th class="px-3 py-3 text-right text-xs font-medium text-gray-500 uppercase">Acțiuni</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for factor in factors %}
+                        <tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='{% url 'risk_factor_edit' factor.pk %}'">
+                            <td class="px-3 py-3 text-sm font-medium">F{{ factor.order_index }}</td>
+                            <td class="px-3 py-3 text-sm text-gray-600">{{ factor.risk_type.name }}</td>
+                            <td class="px-3 py-3 text-sm text-gray-900 max-w-lg">{{ factor.description }}</td>
+                            <td class="px-3 py-3 text-center text-sm">{{ factor.severity }}</td>
+                            <td class="px-3 py-3 text-center text-sm">{{ factor.probability }}</td>
+                            <td class="px-3 py-3 text-center">
+                                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold
+                                    {% if factor.risk_value >= 5 %}bg-red-100 text-red-800
+                                    {% elif factor.risk_value >= 3 %}bg-yellow-100 text-yellow-800
+                                    {% else %}bg-green-100 text-green-800{% endif %}">
+                                    {{ factor.risk_value }}
+                                </span>
+                            </td>
+                            <td class="px-3 py-3 text-center">
+                                <span class="inline-flex items-center justify-center w-8 h-8 rounded-full text-sm font-bold
+                                    {% if factor.residual_risk_value >= 5 %}bg-red-100 text-red-800
+                                    {% elif factor.residual_risk_value >= 3 %}bg-yellow-100 text-yellow-800
+                                    {% else %}bg-green-100 text-green-800{% endif %}">
+                                    {{ factor.residual_risk_value }}
+                                </span>
+                            </td>
+                            <td class="px-3 py-3 text-right text-sm" onclick="event.stopPropagation()">
+                                <a href="{% url 'risk_factor_edit' factor.pk %}" class="text-blue-600 hover:text-blue-800 mr-2">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'risk_factor_delete' factor.pk %}" class="text-red-600 hover:text-red-800">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-8 text-gray-500">
+                <p>Nu există factori de risc pentru această componentă.</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- NGR Cards -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-calculator mr-2 text-blue-600"></i>
+                Nivel Global de Risc INIȚIAL
+            </h3>
+            <div class="bg-gray-50 rounded-lg p-4 text-center">
+                <span class="text-gray-600">NGR = </span>
+                <span class="text-3xl font-bold {% if global_risk >= 5 %}text-red-600{% elif global_risk >= 3.5 %}text-yellow-600{% else %}text-green-600{% endif %}">
+                    {{ global_risk }}
+                </span>
+            </div>
+            <div class="grid grid-cols-7 gap-2 text-center mt-4">
+                {% for level, count in risk_distribution.items %}
+                <div class="p-2 rounded {% if level >= 5 %}bg-red-50{% elif level >= 3 %}bg-yellow-50{% else %}bg-green-50{% endif %}">
+                    <div class="text-xs text-gray-500">R{{ level }}</div>
+                    <div class="text-lg font-bold">{{ count }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-shield-alt mr-2 text-green-600"></i>
+                Nivel Global de Risc REZIDUAL
+            </h3>
+            <div class="bg-gray-50 rounded-lg p-4 text-center">
+                <span class="text-gray-600">NGR<sub>R</sub> = </span>
+                <span class="text-3xl font-bold {% if residual_global_risk >= 5 %}text-red-600{% elif residual_global_risk >= 3.5 %}text-yellow-600{% else %}text-green-600{% endif %}">
+                    {{ residual_global_risk }}
+                </span>
+            </div>
+            <div class="grid grid-cols-7 gap-2 text-center mt-4">
+                {% for level, count in residual_risk_distribution.items %}
+                <div class="p-2 rounded {% if level >= 5 %}bg-red-50{% elif level >= 3 %}bg-yellow-50{% else %}bg-green-50{% endif %}">
+                    <div class="text-xs text-gray-500">RR{{ level }}</div>
+                    <div class="text-lg font-bold">{{ count }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Measures table -->
+    {% if all_measures %}
+    <div class="bg-white rounded-lg shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-900 mb-4">
+            <i class="fas fa-shield-check mr-2 text-purple-600"></i>
+            Fișa de măsuri
+        </h3>
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">F#</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Factor de Risc</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Tip</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Măsură</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Responsabil</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for measure in all_measures %}
+                    <tr>
+                        <td class="px-4 py-3 text-sm font-medium">F{{ measure.risk_factor.order_index }}</td>
+                        <td class="px-4 py-3 text-sm text-gray-600 max-w-xs">{{ measure.risk_factor.description|truncatewords:10 }}</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">{{ measure.measure_type.name|default:"-" }}</td>
+                        <td class="px-4 py-3 text-sm text-gray-900">{{ measure.description }}</td>
+                        <td class="px-4 py-3 text-sm text-gray-600">{{ measure.responsible|default:"-" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Înregistrare - Evaluare Riscuri SSM</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-blue-600 to-blue-800 min-h-screen flex items-center justify-center py-8">
+    <div class="bg-white rounded-xl shadow-2xl p-8 w-full max-w-md">
+        <div class="text-center mb-6">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-blue-100 rounded-full mb-4">
+                <i class="fas fa-user-plus text-3xl text-blue-600"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900">Creare cont</h1>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Prenume</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nume</label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                    {{ form.email }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Utilizator</label>
+                    {{ form.username }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Parolă</label>
+                    {{ form.password1 }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Confirmă parola</label>
+                    {{ form.password2 }}
+                </div>
+            </div>
+
+            {% if form.errors %}
+            <div class="mt-4 p-3 bg-red-100 text-red-700 rounded-lg text-sm">
+                {% for field in form %}
+                    {% for error in field.errors %}
+                    <p>{{ error }}</p>
+                    {% endfor %}
+                {% endfor %}
+                {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <button type="submit" class="w-full mt-6 bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 font-medium">
+                <i class="fas fa-user-plus mr-2"></i>Creează cont
+            </button>
+        </form>
+
+        <div class="mt-6 text-center">
+            <p class="text-gray-500">Ai deja cont? 
+                <a href="{% url 'login' %}" class="text-blue-600 hover:underline">Autentifică-te</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

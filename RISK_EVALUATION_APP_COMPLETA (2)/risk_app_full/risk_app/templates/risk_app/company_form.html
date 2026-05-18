@@ -1,0 +1,93 @@
+{% extends 'risk_app/base.html' %}
+
+{% block title %}{{ title }} - Evaluare Riscuri SSM{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">{{ title }}</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-building mr-2 text-blue-600"></i>
+                Date companie
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Denumire societate *</label>
+                    {{ form.name }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Cod CAEN</label>
+                    {{ form.caen_code }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">CUI</label>
+                    {{ form.cui }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nr. Reg. Comerțului</label>
+                    {{ form.reg_com }}
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Adresă sediu</label>
+                    {{ form.address }}
+                </div>
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Descriere activitate</label>
+                    {{ form.description }}
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-users mr-2 text-green-600"></i>
+                Comisia de evaluare
+            </h2>
+            
+            {{ formset.management_form }}
+            <div class="space-y-4" id="committee-forms">
+                {% for member_form in formset %}
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 border border-gray-200 rounded-lg">
+                    {{ member_form.id }}
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Nume</label>
+                        {{ member_form.name }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Funcție</label>
+                        {{ member_form.role }}
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Calificare</label>
+                        {{ member_form.qualification }}
+                    </div>
+                    <div class="flex items-end">
+                        {% if member_form.instance.pk %}
+                        <label class="flex items-center text-sm text-red-600">
+                            {{ member_form.DELETE }}
+                            <span class="ml-1">Șterge</span>
+                        </label>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3">
+            <a href="{% if company %}{% url 'company_detail' company.pk %}{% else %}{% url 'company_list' %}{% endif %}" 
+               class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+                Anulează
+            </a>
+            <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                <i class="fas fa-save mr-2"></i>Salvează
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'risk_app/base.html' %}
+
+{% block title %}Revizuire Import - Evaluare Riscuri SSM{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">
+        <i class="fas fa-search mr-2 text-purple-600"></i>
+        Revizuire Date Extrase
+    </h1>
+
+    <div class="bg-green-50 border border-green-200 rounded-lg p-4 mb-6">
+        <div class="flex">
+            <i class="fas fa-check-circle text-green-600 mt-1 mr-3"></i>
+            <div>
+                <p class="text-sm text-green-800">
+                    <strong>{{ import_log.items_found }}</strong> factori de risc detectați din documentul 
+                    <strong>{{ import_log.source_name }}</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+        
+        <!-- Selectare companie și workplace -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Destinație Import</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Companie *</label>
+                    <select name="company" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        {% for company in companies %}
+                        <option value="{{ company.pk }}">{{ company.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Post de lucru *</label>
+                    <input type="text" name="workplace_title" required placeholder="Denumire post"
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview factori -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">Factori de Risc Detectați</h2>
+            <div class="overflow-x-auto">
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Nr</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Componentă</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Descriere</th>
+                            <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">G</th>
+                            <th class="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">P</th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        {% for factor in extracted_data.factors %}
+                        <tr>
+                            <td class="px-4 py-3 text-sm">{{ forloop.counter }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-600">{{ factor.component }}</td>
+                            <td class="px-4 py-3 text-sm text-gray-900">{{ factor.description|truncatewords:20 }}</td>
+                            <td class="px-4 py-3 text-sm text-center">{{ factor.severity }}</td>
+                            <td class="px-4 py-3 text-sm text-center">{{ factor.probability }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="px-4 py-8 text-center text-gray-500">
+                                Nu s-au detectat factori de risc.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3">
+            <a href="{% url 'import_dashboard' %}" class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+                Anulează
+            </a>
+            <button type="submit" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700">
+                <i class="fas fa-check mr-2"></i>Confirmă Import
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

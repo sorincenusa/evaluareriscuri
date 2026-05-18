@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Evaluarea Riscurilor - {{ company.name }}</title>
+</head>
+<body>
+    <h1>EVALUAREA FACTORILOR DE RISC DE ACCIDENTARE ȘI ÎMBOLNĂVIRE PROFESIONALĂ</h1>
+    
+    <div class="section">
+        <h2>{{ company.name }}</h2>
+        {% if company.cui %}<p><strong>CUI:</strong> {{ company.cui }}</p>{% endif %}
+        {% if company.caen_code %}<p><strong>Cod CAEN:</strong> {{ company.caen_code }}</p>{% endif %}
+        {% if company.address %}<p><strong>Adresa:</strong> {{ company.address }}</p>{% endif %}
+        {% if company.description %}<p><strong>Descriere activitate:</strong> {{ company.description }}</p>{% endif %}
+    </div>
+    
+    <div class="section">
+        <p><strong>Data evaluării:</strong> {{ generation_date }}</p>
+        <p><strong>Număr locuri de muncă evaluate:</strong> {{ workplaces_data|length }}</p>
+    </div>
+    
+    {% if committee_members %}
+    <div class="committee">
+        <h3>Comisia de evaluare:</h3>
+        {% for member in committee_members %}
+        <div class="committee-member">
+            <strong>{{ member.name }}</strong> - {{ member.get_role_display }}
+            {% if member.qualification %}<br><em>({{ member.qualification }})</em>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <div class="section">
+        <h3>Locuri de muncă evaluate:</h3>
+        {% for wp_data in workplaces_data %}
+        <p>• {{ wp_data.workplace.title }} {% if wp_data.workplace.location %}({{ wp_data.workplace.location }}){% endif %} - persoane expuse: {{ wp_data.workplace.workers_count }}</p>
+        {% endfor %}
+    </div>
+    
+    <div class="page-break"></div>
+    
+    <!-- Pentru fiecare loc de muncă -->
+    {% for wp_data in workplaces_data %}
+    
+    <h2>Evaluare loc de muncă: {{ wp_data.workplace.title }}</h2>
+    
+    {% if wp_data.workplace.location %}
+    <p><strong>Locație:</strong> {{ wp_data.workplace.location }}</p>
+    {% endif %}
+    <p><strong>Persoane expuse:</strong> {{ wp_data.workplace.workers_count }} | <strong>Ore/zi:</strong> {{ wp_data.workplace.hours_per_day }}</p>
+    
+    <h3>Fișa de evaluare</h3>
+    
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 30px;">F#</th>
+                <th style="width: 100px;">Componentă</th>
+                <th style="width: 120px;">Tip risc</th>
+                <th>Factor de risc</th>
+                <th style="width: 30px;">G</th>
+                <th style="width: 30px;">P</th>
+                <th style="width: 30px;">R</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for factor in wp_data.factors %}
+            <tr>
+                <td>F{{ factor.order_index }}</td>
+                <td>{{ factor.component.name }}</td>
+                <td>{{ factor.risk_type.name }}</td>
+                <td>{{ factor.description }}</td>
+                <td style="text-align: center;">{{ factor.severity }}</td>
+                <td style="text-align: center;">{{ factor.probability }}</td>
+                <td style="text-align: center; font-weight: bold;">{{ factor.risk_value }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center;">Nu au fost identificați factori de risc.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="formula">
+        <p><strong>Nivel Global de Risc: {{ wp_data.ngr }}</strong></p>
+    </div>
+    
+    <div class="{{ wp_data.interpretation_class }}">
+        <p>{{ wp_data.interpretation }}</p>
+    </div>
+    
+    <!-- Măsuri propuse -->
+    <h3>Măsuri propuse</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>F#</th>
+                <th>Factor de risc</th>
+                <th style="width: 30px;">R</th>
+                <th>Măsuri</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in wp_data.factors_with_measures %}
+            <tr>
+                <td>F{{ item.factor.order_index }}</td>
+                <td>{{ item.factor.description|truncatewords:15 }}</td>
+                <td style="text-align: center;">{{ item.factor.risk_value }}</td>
+                <td>
+                    {% for measure in item.measures %}
+                    {{ measure.description }}{% if not forloop.last %}; {% endif %}
+                    {% empty %}
+                    -
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    {% if not forloop.last %}
+    <div class="page-break"></div>
+    {% endif %}
+    
+    {% endfor %}
+    
+    <div class="page-break"></div>
+    
+    <!-- Concluzii finale -->
+    <h2>CONCLUZII FINALE</h2>
+    
+    <div class="formula">
+        <p class="formula-result">Nivelul global de risc pentru societatea {{ company.name }} este: {{ company_ngr }}</p>
+    </div>
+    
+    <div class="{{ company_interpretation_class }}">
+        <p>{{ company_interpretation }}</p>
+    </div>
+    
+    <div class="signature-area">
+        <h3>Comisia de evaluare:</h3>
+        {% for member in committee_members %}
+        <p>{{ member.name }} - {{ member.get_role_display }}{% if member.qualification %} ({{ member.qualification }}){% endif %}</p>
+        <div class="signature-line"></div>
+        {% endfor %}
+    </div>
+    
+</body>
+</html>

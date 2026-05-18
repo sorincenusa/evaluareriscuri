@@ -1,0 +1,354 @@
+{% extends 'risk_app/base.html' %}
+
+{% block title %}{{ title }} - Evaluare Riscuri SSM{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <nav class="text-sm text-gray-500 mb-4">
+        <a href="{% url 'company_detail' workplace.company.pk %}" class="hover:text-blue-600">{{ workplace.company.name }}</a>
+        <span class="mx-2">/</span>
+        <a href="{% url 'workplace_detail' workplace.pk %}" class="hover:text-blue-600">{{ workplace.title }}</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-900">{{ title }}</span>
+    </nav>
+
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">{{ title }}</h1>
+
+    <form method="post" id="riskFactorForm">
+        {% csrf_token %}
+        
+        <!-- Identificare factor de risc -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-exclamation-triangle mr-2 text-yellow-600"></i>
+                Identificare factor de risc
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Componentă sistem muncă *</label>
+                    {{ form.component }}
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Tip risc *</label>
+                    {{ form.risk_type }}
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Descriere factor de risc *</label>
+                {{ form.description }}
+            </div>
+        </div>
+
+        <!-- Evaluare nivel de risc INIȚIAL -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-calculator mr-2 text-blue-600"></i>
+                Evaluare nivel de risc INIȚIAL
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Gravitate -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Gravitate (G) *</label>
+                    <div class="flex gap-2 mb-3" id="severity-buttons">
+                        {% for value, label in form.severity.field.choices %}
+                        <button type="button" 
+                                onclick="selectRiskValue('severity', {{ value }})"
+                                data-value="{{ value }}"
+                                class="risk-btn w-10 h-10 rounded-lg border-2 font-bold transition-all
+                                       {% if form.severity.value|stringformat:'s' == value|stringformat:'s' %}
+                                       border-blue-500 bg-blue-500 text-white
+                                       {% else %}
+                                       border-gray-300 bg-white text-gray-700 hover:border-blue-300
+                                       {% endif %}">
+                            {{ value }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" name="severity" id="id_severity" value="{{ form.severity.value|default:'' }}">
+                    <div class="text-xs text-gray-500 space-y-1">
+                        <p>1 = Incapacitate < 3 zile</p>
+                        <p>4 = Invaliditate gr. III</p>
+                        <p>7 = Deces</p>
+                    </div>
+                </div>
+                
+                <!-- Probabilitate -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Probabilitate (P) *</label>
+                    <div class="flex gap-2 mb-3" id="probability-buttons">
+                        {% for value, label in form.probability.field.choices %}
+                        <button type="button"
+                                onclick="selectRiskValue('probability', {{ value }})"
+                                data-value="{{ value }}"
+                                class="risk-btn w-10 h-10 rounded-lg border-2 font-bold transition-all
+                                       {% if form.probability.value|stringformat:'s' == value|stringformat:'s' %}
+                                       border-blue-500 bg-blue-500 text-white
+                                       {% else %}
+                                       border-gray-300 bg-white text-gray-700 hover:border-blue-300
+                                       {% endif %}">
+                            {{ value }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" name="probability" id="id_probability" value="{{ form.probability.value|default:'' }}">
+                    <div class="text-xs text-gray-500 space-y-1">
+                        <p>1 = Extrem de rar</p>
+                        <p>4 = Puțin frecvent</p>
+                        <p>7 = Permanent</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-6 p-4 bg-gray-50 rounded-lg text-center">
+                <span class="text-gray-600">Nivel de risc inițial (R) = </span>
+                <span id="risk-value-display" class="text-3xl font-bold text-gray-400">-</span>
+            </div>
+        </div>
+
+        <!-- Măsuri de prevenire -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-shield-alt mr-2 text-green-600"></i>
+                Măsuri de prevenire și protecție
+            </h2>
+            
+            <div id="measures-container">
+                {{ formset.management_form }}
+                
+                {% for measure_form in formset %}
+                <div class="measure-row border border-gray-200 rounded-lg p-4 mb-3">
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+                        <div class="md:col-span-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Descriere măsură</label>
+                            {{ measure_form.description }}
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Tip măsură</label>
+                            {{ measure_form.measure_type }}
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Responsabil</label>
+                            {{ measure_form.responsible }}
+                        </div>
+                        <div class="md:col-span-1 flex items-end pb-2">
+                            {% if measure_form.instance.pk %}
+                            <label class="flex items-center text-sm text-red-600">
+                                {{ measure_form.DELETE }}
+                                <span class="ml-1"><i class="fas fa-trash"></i></span>
+                            </label>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {{ measure_form.id }}
+                </div>
+                {% endfor %}
+            </div>
+            
+            <button type="button" onclick="addMeasureRow()" 
+                    class="mt-2 px-4 py-2 text-sm text-blue-600 border border-blue-300 rounded-lg hover:bg-blue-50">
+                <i class="fas fa-plus mr-1"></i> Adaugă măsură
+            </button>
+        </div>
+
+        <!-- Evaluare nivel de risc REZIDUAL -->
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-shield-check mr-2 text-purple-600"></i>
+                Evaluare nivel de risc REZIDUAL (după aplicarea măsurilor)
+            </h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Gravitate Reziduală (GR)</label>
+                    <div class="flex gap-2 mb-3" id="residual-severity-buttons">
+                        {% for value, label in form.residual_severity.field.choices %}
+                        <button type="button"
+                                onclick="selectRiskValue('residual_severity', {{ value }})"
+                                data-value="{{ value }}"
+                                class="risk-btn-res w-10 h-10 rounded-lg border-2 font-bold transition-all
+                                       {% if form.residual_severity.value|stringformat:'s' == value|stringformat:'s' %}
+                                       border-purple-500 bg-purple-500 text-white
+                                       {% else %}
+                                       border-gray-300 bg-white text-gray-700 hover:border-purple-300
+                                       {% endif %}">
+                            {{ value }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" name="residual_severity" id="id_residual_severity" value="{{ form.residual_severity.value|default:'' }}">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Probabilitate Reziduală (PR)</label>
+                    <div class="flex gap-2 mb-3" id="residual-probability-buttons">
+                        {% for value, label in form.residual_probability.field.choices %}
+                        <button type="button"
+                                onclick="selectRiskValue('residual_probability', {{ value }})"
+                                data-value="{{ value }}"
+                                class="risk-btn-res w-10 h-10 rounded-lg border-2 font-bold transition-all
+                                       {% if form.residual_probability.value|stringformat:'s' == value|stringformat:'s' %}
+                                       border-purple-500 bg-purple-500 text-white
+                                       {% else %}
+                                       border-gray-300 bg-white text-gray-700 hover:border-purple-300
+                                       {% endif %}">
+                            {{ value }}
+                        </button>
+                        {% endfor %}
+                    </div>
+                    <input type="hidden" name="residual_probability" id="id_residual_probability" value="{{ form.residual_probability.value|default:'' }}">
+                </div>
+            </div>
+            
+            <div class="mt-6 p-4 bg-purple-50 rounded-lg text-center">
+                <span class="text-gray-600">Nivel de risc rezidual (RR) = </span>
+                <span id="residual-risk-value-display" class="text-3xl font-bold text-gray-400">-</span>
+            </div>
+        </div>
+
+        <!-- Butoane acțiuni -->
+        <div class="flex justify-end gap-3">
+            <a href="{% url 'workplace_detail' workplace.pk %}" class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+                Anulează
+            </a>
+            <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                <i class="fas fa-save mr-1"></i> Salvează
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+const riskMatrix = {
+    1: {1:1, 2:1, 3:1, 4:1, 5:1, 6:1, 7:2},
+    2: {1:1, 2:2, 3:2, 4:2, 5:3, 6:3, 7:3},
+    3: {1:2, 2:2, 3:3, 4:3, 5:4, 6:4, 7:4},
+    4: {1:2, 2:3, 3:4, 4:4, 5:5, 6:5, 7:5},
+    5: {1:3, 2:4, 3:4, 4:5, 5:5, 6:6, 7:6},
+    6: {1:3, 2:4, 3:5, 4:6, 5:6, 6:7, 7:7},
+    7: {1:3, 2:4, 3:5, 4:6, 5:7, 6:7, 7:7}
+};
+
+function selectRiskValue(field, value) {
+    document.getElementById('id_' + field).value = value;
+    
+    const isResidual = field.startsWith('residual');
+    const containerId = field.replace('_', '-') + '-buttons';
+    const buttons = document.getElementById(containerId).querySelectorAll('button');
+    
+    buttons.forEach(btn => {
+        if (parseInt(btn.dataset.value) === value) {
+            if (isResidual) {
+                btn.classList.add('border-purple-500', 'bg-purple-500', 'text-white');
+                btn.classList.remove('border-gray-300', 'bg-white', 'text-gray-700');
+            } else {
+                btn.classList.add('border-blue-500', 'bg-blue-500', 'text-white');
+                btn.classList.remove('border-gray-300', 'bg-white', 'text-gray-700');
+            }
+        } else {
+            btn.classList.remove('border-blue-500', 'bg-blue-500', 'border-purple-500', 'bg-purple-500', 'text-white');
+            btn.classList.add('border-gray-300', 'bg-white', 'text-gray-700');
+        }
+    });
+    
+    calculateRisk();
+}
+
+function calculateRisk() {
+    const severity = parseInt(document.getElementById('id_severity').value);
+    const probability = parseInt(document.getElementById('id_probability').value);
+    const residualSeverity = parseInt(document.getElementById('id_residual_severity').value);
+    const residualProbability = parseInt(document.getElementById('id_residual_probability').value);
+    
+    if (severity && probability) {
+        const riskValue = riskMatrix[severity][probability];
+        const display = document.getElementById('risk-value-display');
+        display.textContent = riskValue;
+        display.className = 'text-3xl font-bold ' + getRiskColor(riskValue);
+    }
+    
+    if (residualSeverity && residualProbability) {
+        const residualRiskValue = riskMatrix[residualSeverity][residualProbability];
+        const residualDisplay = document.getElementById('residual-risk-value-display');
+        residualDisplay.textContent = residualRiskValue;
+        residualDisplay.className = 'text-3xl font-bold ' + getRiskColor(residualRiskValue);
+    }
+}
+
+function getRiskColor(value) {
+    if (value >= 5) return 'text-red-600';
+    if (value >= 3) return 'text-yellow-600';
+    return 'text-green-600';
+}
+
+document.getElementById('id_component').addEventListener('change', function() {
+    const componentId = this.value;
+    const riskTypeSelect = document.getElementById('id_risk_type');
+    
+    if (componentId) {
+        fetch(`/api/risk-types/?component_id=${componentId}`)
+            .then(response => response.json())
+            .then(data => {
+                riskTypeSelect.innerHTML = '<option value="">-- Selectează --</option>';
+                data.forEach(rt => {
+                    const option = document.createElement('option');
+                    option.value = rt.id;
+                    option.textContent = rt.name;
+                    riskTypeSelect.appendChild(option);
+                });
+            });
+    }
+});
+
+let measureIndex = {{ formset.total_form_count }};
+
+function addMeasureRow() {
+    const container = document.getElementById('measures-container');
+    const totalForms = document.getElementById('id_measures-TOTAL_FORMS');
+    
+    const newRow = document.createElement('div');
+    newRow.className = 'measure-row border border-gray-200 rounded-lg p-4 mb-3 bg-gray-50';
+    newRow.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+            <div class="md:col-span-6">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Descriere măsură</label>
+                <textarea name="measures-${measureIndex}-description" rows="2" 
+                          class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500"
+                          placeholder="Descrierea măsurii..."></textarea>
+            </div>
+            <div class="md:col-span-3">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tip măsură</label>
+                <select name="measures-${measureIndex}-measure_type" 
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <option value="">-- Selectează --</option>
+                    {% for mt in formset.form.fields.measure_type.queryset %}
+                    <option value="{{ mt.pk }}">{{ mt.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Responsabil</label>
+                <input type="text" name="measures-${measureIndex}-responsible" 
+                       class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+            </div>
+            <div class="md:col-span-1 flex items-end pb-2">
+                <button type="button" onclick="this.closest('.measure-row').remove();" class="text-red-600 hover:text-red-800">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        <input type="hidden" name="measures-${measureIndex}-id" value="">
+    `;
+    
+    container.appendChild(newRow);
+    measureIndex++;
+    totalForms.value = measureIndex;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    calculateRisk();
+});
+</script>
+{% endblock %}

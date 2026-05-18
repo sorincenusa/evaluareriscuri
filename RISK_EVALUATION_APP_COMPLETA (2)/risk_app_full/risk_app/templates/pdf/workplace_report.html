@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Raport Evaluare Riscuri - {{ workplace.title }}</title>
+</head>
+<body>
+    <h1>FIȘA DE EVALUARE A RISCURILOR PROFESIONALE</h1>
+    
+    <h2>1. Date Generale</h2>
+    <table>
+        <tr><td><strong>Companie:</strong></td><td>{{ company.name }}</td></tr>
+        <tr><td><strong>Post de lucru:</strong></td><td>{{ workplace.title }}</td></tr>
+        <tr><td><strong>Locație:</strong></td><td>{{ workplace.location|default:"-" }}</td></tr>
+        <tr><td><strong>Sector:</strong></td><td>{{ workplace.sector|default:"-" }}</td></tr>
+        <tr><td><strong>Nr. lucrători expuși:</strong></td><td>{{ workplace.workers_count }}</td></tr>
+        <tr><td><strong>Ore expunere/zi:</strong></td><td>{{ workplace.hours_per_day }}</td></tr>
+        <tr><td><strong>Data evaluării:</strong></td><td>{{ generation_date }}</td></tr>
+    </table>
+    
+    <h2>2. Comisia de Evaluare</h2>
+    <table>
+        <tr>
+            <th>Nume</th>
+            <th>Funcție</th>
+            <th>Calificare</th>
+        </tr>
+        {% for member in committee_members %}
+        <tr>
+            <td>{{ member.name }}</td>
+            <td>{{ member.get_role_display }}</td>
+            <td>{{ member.qualification|default:"-" }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    
+    <h2>3. Factori de Risc Identificați</h2>
+    <table>
+        <tr>
+            <th>F#</th>
+            <th>Componentă</th>
+            <th>Tip Risc</th>
+            <th>Descriere Factor de Risc</th>
+            <th>G</th>
+            <th>P</th>
+            <th>R</th>
+            <th>GR</th>
+            <th>PR</th>
+            <th>RR</th>
+        </tr>
+        {% for item in factors_with_measures %}
+        <tr class="{{ item.risk_class }}">
+            <td>F{{ item.factor.order_index }}</td>
+            <td>{{ item.factor.component.name }}</td>
+            <td>{{ item.factor.risk_type.name }}</td>
+            <td>{{ item.factor.description }}</td>
+            <td>{{ item.factor.severity }}</td>
+            <td>{{ item.factor.probability }}</td>
+            <td><strong>{{ item.factor.risk_value }}</strong></td>
+            <td>{{ item.factor.residual_severity|default:"-" }}</td>
+            <td>{{ item.factor.residual_probability|default:"-" }}</td>
+            <td><strong>{{ item.factor.residual_risk_value }}</strong></td>
+        </tr>
+        {% endfor %}
+    </table>
+    
+    <h2>4. Nivel Global de Risc</h2>
+    <div class="formula">
+        <p>Formula INCDPM: NGR = Σ(Ni × i²) / Σ(Ni × i)</p>
+        <p class="formula-result">
+            <strong>Nivel Global Risc Inițial: {{ ngr }}</strong><br>
+            <strong>Nivel Global Risc Rezidual: {{ residual_ngr }}</strong>
+        </p>
+    </div>
+    
+    <div class="{{ interpretation_class }}">
+        <p><strong>Interpretare risc inițial:</strong> {{ interpretation }}</p>
+    </div>
+    
+    <h2>5. Fișa de Măsuri</h2>
+    <table class="measures-table">
+        <tr>
+            <th>F#</th>
+            <th>Factor de Risc</th>
+            <th>Tip Măsură</th>
+            <th>Descriere Măsură</th>
+            <th>Responsabil</th>
+        </tr>
+        {% for item in factors_with_measures %}
+        {% for measure in item.measures %}
+        <tr>
+            <td>F{{ item.factor.order_index }}</td>
+            <td>{{ item.factor.description|truncatewords:10 }}</td>
+            <td>{{ measure.measure_type.name|default:"-" }}</td>
+            <td>{{ measure.description }}</td>
+            <td>{{ measure.responsible|default:"-" }}</td>
+        </tr>
+        {% endfor %}
+        {% endfor %}
+    </table>
+    
+    <h2>6. Legendă Niveluri de Risc</h2>
+    <table>
+        <tr><th>Nivel</th><th>Interpretare</th></tr>
+        <tr class="risk-low"><td>1-2</td><td>Risc acceptabil - menținere în monitorizare</td></tr>
+        <tr class="risk-medium"><td>3-4</td><td>Risc mediu - măsuri pe termen mediu</td></tr>
+        <tr class="risk-high"><td>5-7</td><td>Risc ridicat - măsuri urgente necesare</td></tr>
+    </table>
+    
+    <div class="signature-area">
+        <p><strong>Întocmit de comisia de evaluare</strong></p>
+        <p>Data: {{ generation_date }}</p>
+    </div>
+</body>
+</html>

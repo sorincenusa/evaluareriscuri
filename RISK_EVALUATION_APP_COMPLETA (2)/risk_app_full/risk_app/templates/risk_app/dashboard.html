@@ -1,0 +1,122 @@
+{% extends 'risk_app/base.html' %}
+
+{% block title %}Dashboard - Evaluare Riscuri SSM{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">
+        <i class="fas fa-tachometer-alt mr-2 text-blue-600"></i>
+        Dashboard
+    </h1>
+
+    <!-- Statistici -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <div class="flex items-center">
+                <div class="p-3 bg-blue-100 rounded-lg">
+                    <i class="fas fa-building text-2xl text-blue-600"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-500">Companii</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ total_companies }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <div class="flex items-center">
+                <div class="p-3 bg-green-100 rounded-lg">
+                    <i class="fas fa-briefcase text-2xl text-green-600"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-500">Locuri de muncă</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ total_workplaces }}</p>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <div class="flex items-center">
+                <div class="p-3 bg-yellow-100 rounded-lg">
+                    <i class="fas fa-exclamation-triangle text-2xl text-yellow-600"></i>
+                </div>
+                <div class="ml-4">
+                    <p class="text-sm text-gray-500">Factori de risc</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ total_factors }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Companii -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-lg font-semibold text-gray-900">
+                    <i class="fas fa-building mr-2 text-gray-600"></i>
+                    Companiile mele
+                </h2>
+                <a href="{% url 'company_create' %}" class="px-3 py-1 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
+                    <i class="fas fa-plus mr-1"></i> Adaugă
+                </a>
+            </div>
+            
+            {% if companies %}
+            <div class="space-y-3">
+                {% for company in companies %}
+                <a href="{% url 'company_detail' company.pk %}" class="block p-3 border border-gray-200 rounded-lg hover:border-blue-300 hover:bg-blue-50">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h3 class="font-medium text-gray-900">{{ company.name }}</h3>
+                            <p class="text-sm text-gray-500">{{ company.workplace_count }} posturi • {{ company.factor_count }} factori</p>
+                        </div>
+                        <i class="fas fa-chevron-right text-gray-400"></i>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-8 text-gray-500">
+                <i class="fas fa-building text-4xl mb-3"></i>
+                <p>Nu ai companii încă.</p>
+                <a href="{% url 'company_create' %}" class="text-blue-600 hover:underline">Adaugă prima companie</a>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Activitate recentă -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <h2 class="text-lg font-semibold text-gray-900 mb-4">
+                <i class="fas fa-clock mr-2 text-gray-600"></i>
+                Activitate recentă
+            </h2>
+            
+            {% if recent_factors %}
+            <div class="space-y-3">
+                {% for factor in recent_factors %}
+                <div class="p-3 border border-gray-200 rounded-lg">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <p class="text-sm text-gray-900">{{ factor.description|truncatewords:12 }}</p>
+                            <p class="text-xs text-gray-500 mt-1">
+                                {{ factor.workplace.title }} • {{ factor.created_at|date:"d.m.Y H:i" }}
+                            </p>
+                        </div>
+                        <span class="px-2 py-1 text-xs rounded-full font-medium
+                            {% if factor.risk_value >= 5 %}bg-red-100 text-red-800
+                            {% elif factor.risk_value >= 3 %}bg-yellow-100 text-yellow-800
+                            {% else %}bg-green-100 text-green-800{% endif %}">
+                            R{{ factor.risk_value }}
+                        </span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-8 text-gray-500">
+                <i class="fas fa-history text-4xl mb-3"></i>
+                <p>Nicio activitate recentă.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

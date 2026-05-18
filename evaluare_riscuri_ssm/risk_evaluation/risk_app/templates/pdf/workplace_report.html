@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Evaluarea Riscurilor - {{ company.name }}</title>
+</head>
+<body>
+    <h1>EVALUAREA FACTORILOR DE RISC DE ACCIDENTARE ȘI ÎMBOLNĂVIRE PROFESIONALĂ</h1>
+    
+    <div class="section">
+        <h2>{{ company.name }}</h2>
+        {% if company.cui %}<p><strong>CUI:</strong> {{ company.cui }}</p>{% endif %}
+        {% if company.caen_code %}<p><strong>Cod CAEN:</strong> {{ company.caen_code }}</p>{% endif %}
+        {% if company.address %}<p><strong>Adresa:</strong> {{ company.address }}</p>{% endif %}
+    </div>
+    
+    <div class="section">
+        <h3>Loc de muncă evaluat:</h3>
+        <p><strong>{{ workplace.title }}</strong></p>
+        {% if workplace.location %}<p>Locație: {{ workplace.location }}</p>{% endif %}
+        <p>Persoane expuse: {{ workplace.workers_count }}</p>
+        <p>Ore expunere/zi: {{ workplace.hours_per_day }}</p>
+    </div>
+    
+    <div class="section">
+        <p><strong>Data evaluării:</strong> {{ generation_date }}</p>
+    </div>
+    
+    {% if committee_members %}
+    <div class="committee">
+        <h3>Comisia de evaluare:</h3>
+        {% for member in committee_members %}
+        <div class="committee-member">
+            <strong>{{ member.name }}</strong> - {{ member.get_role_display }}
+            {% if member.qualification %}<br><em>({{ member.qualification }})</em>{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <div class="page-break"></div>
+    
+    <h2>Descrierea locului de muncă</h2>
+    <h3>Post: {{ workplace.title }}</h3>
+    
+    {% if workplace.environment_description %}
+    <p><strong>Mediul de muncă:</strong><br>{{ workplace.environment_description }}</p>
+    {% endif %}
+    
+    {% if workplace.tasks_description %}
+    <p><strong>Sarcini de muncă:</strong><br>{{ workplace.tasks_description }}</p>
+    {% endif %}
+    
+    {% if workplace.equipment_description %}
+    <p><strong>Mijloace de producție:</strong><br>{{ workplace.equipment_description }}</p>
+    {% endif %}
+    
+    {% if workplace.worker_description %}
+    <p><strong>Executant:</strong><br>{{ workplace.worker_description }}</p>
+    {% endif %}
+    
+    <div class="page-break"></div>
+    
+    <h2>Fișa de evaluare a locului de muncă</h2>
+    <h3>POST: {{ workplace.title }}</h3>
+    
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 30px;">F#</th>
+                <th style="width: 100px;">Componentă</th>
+                <th style="width: 120px;">Tip risc</th>
+                <th>Factor de risc identificat</th>
+                <th style="width: 30px;">G</th>
+                <th style="width: 30px;">P</th>
+                <th style="width: 30px;">R</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for factor in factors %}
+            <tr>
+                <td>F{{ factor.order_index }}</td>
+                <td>{{ factor.component.name }}</td>
+                <td>{{ factor.risk_type.name }}</td>
+                <td>{{ factor.description }}</td>
+                <td style="text-align: center;">{{ factor.severity }}</td>
+                <td style="text-align: center;">{{ factor.probability }}</td>
+                <td style="text-align: center; font-weight: bold;">{{ factor.risk_value }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="7" style="text-align: center;">Nu au fost identificați factori de risc.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="page-break"></div>
+    
+    <h2>Nivelul global de risc</h2>
+    <h3>POST: {{ workplace.title }}</h3>
+    
+    <div class="formula">
+        <p><strong>Formula INCDPM:</strong></p>
+        <p style="font-size: 14pt;">NGR = Σ(N<sub>i</sub> × i²) / Σ(N<sub>i</sub> × i)</p>
+    </div>
+    
+    <div class="formula">
+        <p><strong>Distribuția factorilor:</strong></p>
+        <table style="width: auto; margin: 10pt auto;">
+            <tr>
+                <th>Nivel risc</th>
+                {% for level, count in distribution.items %}
+                <td style="text-align: center; padding: 5pt 15pt;">{{ level }}</td>
+                {% endfor %}
+            </tr>
+            <tr>
+                <th>Nr. factori</th>
+                {% for level, count in distribution.items %}
+                <td style="text-align: center; padding: 5pt 15pt; font-weight: bold;">{{ count }}</td>
+                {% endfor %}
+            </tr>
+        </table>
+    </div>
+    
+    <div class="formula">
+        <p class="formula-result">Nivel Global de Risc = {{ ngr }}</p>
+    </div>
+    
+    <div class="page-break"></div>
+    
+    <h2>Interpretarea rezultatelor evaluării</h2>
+    <h3>POST: {{ workplace.title }}</h3>
+    
+    <div class="{{ interpretation_class }}">
+        <p>Nivelul global de risc identificat pentru locul de muncă <strong>{{ workplace.title }}</strong> este: <strong>{{ ngr }}</strong></p>
+        <p>{{ interpretation }}</p>
+    </div>
+    
+    <h3>Ponderea nivelului de risc pe componente:</h3>
+    {% for comp, percent in component_distribution.items %}
+    <div class="risk-bar">
+        <div class="risk-bar-fill" style="width: {{ percent }}%; background-color: #4299e1;"></div>
+        <span class="risk-bar-label">{{ comp }}: {{ percent }}%</span>
+    </div>
+    {% endfor %}
+    
+    <div class="page-break"></div>
+    
+    <h2>Fișa de măsuri propuse</h2>
+    <h3>POST: {{ workplace.title }}</h3>
+    
+    <table class="measures-table">
+        <thead>
+            <tr>
+                <th>F#</th>
+                <th>Factor de risc</th>
+                <th style="width: 30px;">R</th>
+                <th>Măsuri propuse</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in factors_with_measures %}
+            <tr>
+                <td>F{{ item.factor.order_index }}</td>
+                <td>{{ item.factor.description }}</td>
+                <td style="text-align: center;" class="{{ item.risk_class }}">{{ item.factor.risk_value }}</td>
+                <td>
+                    {% for measure in item.measures %}
+                    <p>• {{ measure.description }}</p>
+                    {% empty %}
+                    <em style="color: #999;">-</em>
+                    {% endfor %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="signature-area">
+        <h3>Comisia de evaluare:</h3>
+        {% for member in committee_members %}
+        <p>{{ member.name }} - {{ member.get_role_display }}</p>
+        <div class="signature-line"></div>
+        {% endfor %}
+    </div>
+    
+</body>
+</html>
