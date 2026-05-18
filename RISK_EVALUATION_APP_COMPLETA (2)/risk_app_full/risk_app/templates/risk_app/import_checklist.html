@@ -1,0 +1,40 @@
+{% extends 'risk_app/base.html' %}
+
+{% block title %}Import listă de verificare - Evaluare Riscuri SSM{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto">
+    <nav class="text-sm text-gray-500 mb-4">
+        <a href="{% url 'company_detail' workplace.company.pk %}" class="hover:text-blue-600">{{ workplace.company.name }}</a>
+        <span class="mx-2">/</span>
+        <a href="{% url 'workplace_detail' workplace.pk %}" class="hover:text-blue-600">{{ workplace.title }}</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-900">Import listă</span>
+    </nav>
+
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">Import listă de verificare</h1>
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <p class="text-gray-600 mb-4">
+                Selectează o listă de verificare pentru a importa toți factorii de risc în postul 
+                <strong>{{ workplace.title }}</strong>.
+            </p>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Listă de verificare</label>
+                {{ form.checklist }}
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3">
+            <a href="{% url 'workplace_detail' workplace.pk %}" class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+                Anulează
+            </a>
+            <button type="submit" class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+                <i class="fas fa-file-import mr-2"></i>Importă
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

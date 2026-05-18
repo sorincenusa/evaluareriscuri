@@ -1,0 +1,171 @@
+{% extends 'risk_app/base.html' %}
+
+{% block title %}{{ company.name }} - Evaluare Riscuri SSM{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <nav class="text-sm text-gray-500 mb-2">
+        <a href="{% url 'company_list' %}" class="hover:text-blue-600">Companii</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-800">{{ company.name }}</span>
+    </nav>
+    
+    <div class="flex justify-between items-start">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">{{ company.name }}</h1>
+            <p class="text-gray-500">
+                {% if company.caen_code %}CAEN: {{ company.caen_code }} • {% endif %}
+                {% if company.cui %}CUI: {{ company.cui }}{% endif %}
+            </p>
+        </div>
+        <div class="space-x-2">
+            <a href="{% url 'company_edit' company.pk %}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 px-4 py-2 rounded-md">
+                <i class="fas fa-edit mr-1"></i> Editează
+            </a>
+            <a href="{% url 'generate_report_company' company.pk %}" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-md">
+                <i class="fas fa-file-pdf mr-1"></i> Raport PDF
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Info cards -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+    <div class="bg-white rounded-lg shadow p-4">
+        <p class="text-sm text-gray-500">Posturi de muncă</p>
+        <p class="text-2xl font-bold text-blue-600">{{ workplaces.count }}</p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4">
+        <p class="text-sm text-gray-500">Total factori de risc</p>
+        <p class="text-2xl font-bold text-yellow-600">
+            {% with total=0 %}
+            {% for wp in workplaces %}
+            {% endfor %}
+            {% endwith %}
+            {{ workplaces.count }}
+        </p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4">
+        <p class="text-sm text-gray-500">Nivel global de risc</p>
+        <p class="text-2xl font-bold {% if global_risk >= 5 %}text-red-600{% elif global_risk >= 3.5 %}text-yellow-600{% else %}text-green-600{% endif %}">
+            {{ global_risk }}
+        </p>
+    </div>
+    <div class="bg-white rounded-lg shadow p-4">
+        <p class="text-sm text-gray-500">Membri comisie</p>
+        <p class="text-2xl font-bold text-gray-600">{{ company.committee_members.count }}</p>
+    </div>
+</div>
+
+<!-- Detalii companie -->
+{% if company.description or company.address %}
+<div class="bg-white rounded-lg shadow p-6 mb-6">
+    <h2 class="text-lg font-semibold text-gray-800 mb-4">
+        <i class="fas fa-info-circle mr-2"></i>Informații companie
+    </h2>
+    {% if company.address %}
+    <p class="mb-2"><strong>Adresă:</strong> {{ company.address }}</p>
+    {% endif %}
+    {% if company.description %}
+    <p><strong>Descriere activitate:</strong> {{ company.description }}</p>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Comisia de evaluare -->
+{% if company.committee_members.count > 0 %}
+<div class="bg-white rounded-lg shadow p-6 mb-6">
+    <h2 class="text-lg font-semibold text-gray-800 mb-4">
+        <i class="fas fa-users mr-2"></i>Comisia de evaluare
+    </h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {% for member in company.committee_members.all %}
+        <div class="bg-gray-50 rounded-lg p-4">
+            <p class="font-medium text-gray-800">{{ member.name }}</p>
+            <p class="text-sm text-blue-600">{{ member.get_role_display }}</p>
+            {% if member.qualification %}
+            <p class="text-xs text-gray-500 mt-1">{{ member.qualification }}</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Lista posturilor -->
+<div class="bg-white rounded-lg shadow">
+    <div class="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
+        <h2 class="text-lg font-semibold text-gray-800">
+            <i class="fas fa-briefcase mr-2"></i>Locuri de muncă evaluate
+        </h2>
+        <a href="{% url 'workplace_create' company.pk %}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm">
+            <i class="fas fa-plus mr-1"></i> Adaugă post
+        </a>
+    </div>
+    
+    {% if workplaces %}
+    <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Post/Loc de muncă</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">Locație</th>
+                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Lucrători</th>
+                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Factori risc</th>
+                    <th class="px-6 py-3 text-center text-xs font-medium text-gray-500 uppercase">Nivel risc</th>
+                    <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">Acțiuni</th>
+                </tr>
+            </thead>
+            <tbody class="bg-white divide-y divide-gray-200">
+                {% for workplace in workplaces %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4">
+                        <a href="{% url 'workplace_detail' workplace.pk %}" class="text-blue-600 hover:underline font-medium">
+                            {{ workplace.title }}
+                        </a>
+                    </td>
+                    <td class="px-6 py-4 text-gray-500">{{ workplace.location|default:"-" }}</td>
+                    <td class="px-6 py-4 text-center">{{ workplace.workers_count }}</td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="bg-gray-100 text-gray-800 px-2 py-1 rounded-full text-xs">
+                            {{ workplace.factor_count }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-center">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium
+                            {% if workplace.global_risk >= 5 %}bg-red-100 text-red-800
+                            {% elif workplace.global_risk >= 3.5 %}bg-yellow-100 text-yellow-800
+                            {% else %}bg-green-100 text-green-800{% endif %}">
+                            {{ workplace.global_risk }}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-right space-x-2">
+                        <a href="{% url 'workplace_detail' workplace.pk %}" class="text-blue-600 hover:text-blue-800" title="Evaluare">
+                            <i class="fas fa-clipboard-check"></i>
+                        </a>
+                        <a href="{% url 'workplace_edit' workplace.pk %}" class="text-gray-600 hover:text-gray-800" title="Editare">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'generate_report_workplace' workplace.pk %}" class="text-green-600 hover:text-green-800" title="Raport PDF">
+                            <i class="fas fa-file-pdf"></i>
+                        </a>
+                        <a href="{% url 'workplace_delete' workplace.pk %}" class="text-red-600 hover:text-red-800" title="Ștergere">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="p-8 text-center text-gray-500">
+        <i class="fas fa-briefcase text-4xl mb-4"></i>
+        <p>Nu există încă posturi de muncă pentru această companie.</p>
+        <a href="{% url 'workplace_create' company.pk %}" class="inline-block mt-4 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
+            <i class="fas fa-plus mr-1"></i> Adaugă primul post
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

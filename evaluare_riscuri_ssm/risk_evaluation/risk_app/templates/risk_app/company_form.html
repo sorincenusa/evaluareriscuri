@@ -1,0 +1,133 @@
+{% extends 'risk_app/base.html' %}
+
+{% block title %}{{ title }} - Evaluare Riscuri SSM{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <nav class="text-sm text-gray-500 mb-2">
+        <a href="{% url 'company_list' %}" class="hover:text-blue-600">Companii</a>
+        {% if company %}
+        <span class="mx-2">/</span>
+        <a href="{% url 'company_detail' company.pk %}" class="hover:text-blue-600">{{ company.name }}</a>
+        {% endif %}
+        <span class="mx-2">/</span>
+        <span class="text-gray-800">{{ title }}</span>
+    </nav>
+    <h1 class="text-2xl font-bold text-gray-800">{{ title }}</h1>
+</div>
+
+<form method="post" class="space-y-6">
+    {% csrf_token %}
+    
+    <!-- Date companie -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">
+            <i class="fas fa-building mr-2"></i>Date companie
+        </h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700">Denumire societate *</label>
+                <input type="text" name="name" value="{{ form.name.value|default:'' }}" required
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border py-2 px-3">
+                {% if form.name.errors %}
+                <p class="text-red-500 text-sm mt-1">{{ form.name.errors.0 }}</p>
+                {% endif %}
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Cod CAEN</label>
+                <input type="text" name="caen_code" value="{{ form.caen_code.value|default:'' }}"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border py-2 px-3">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700">CUI</label>
+                <input type="text" name="cui" value="{{ form.cui.value|default:'' }}"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border py-2 px-3">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Nr. Reg. Comerțului</label>
+                <input type="text" name="reg_com" value="{{ form.reg_com.value|default:'' }}"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border py-2 px-3">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700">Adresă sediu</label>
+                <textarea name="address" rows="2"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border py-2 px-3">{{ form.address.value|default:'' }}</textarea>
+            </div>
+            
+            <div class="md:col-span-2">
+                <label class="block text-sm font-medium text-gray-700">Descriere activitate</label>
+                <textarea name="description" rows="3"
+                    class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border py-2 px-3">{{ form.description.value|default:'' }}</textarea>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Membri comisie -->
+    <div class="bg-white rounded-lg shadow p-6">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4">
+            <i class="fas fa-users mr-2"></i>Comisia de evaluare
+        </h2>
+        
+        {{ formset.management_form }}
+        
+        <div class="space-y-4" id="committee-members">
+            {% for member_form in formset %}
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-lg">
+                {% if member_form.instance.pk %}
+                <input type="hidden" name="{{ member_form.prefix }}-id" value="{{ member_form.instance.pk }}">
+                {% endif %}
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Nume și prenume</label>
+                    <input type="text" name="{{ member_form.prefix }}-name" value="{{ member_form.name.value|default:'' }}"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border py-2 px-3">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Funcție</label>
+                    <select name="{{ member_form.prefix }}-role"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border py-2 px-3">
+                        <option value="">-- Selectează --</option>
+                        <option value="evaluator" {% if member_form.role.value == 'evaluator' %}selected{% endif %}>Evaluator riscuri</option>
+                        <option value="medic" {% if member_form.role.value == 'medic' %}selected{% endif %}>Medic medicina muncii</option>
+                        <option value="coordonator" {% if member_form.role.value == 'coordonator' %}selected{% endif %}>Coordonator comisie</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Calificare/Atestare</label>
+                    <input type="text" name="{{ member_form.prefix }}-qualification" value="{{ member_form.qualification.value|default:'' }}"
+                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 border py-2 px-3"
+                        placeholder="Ex: absolvent curs evaluator">
+                </div>
+                
+                <div class="flex items-end">
+                    <label class="flex items-center text-sm text-gray-600">
+                        <input type="checkbox" name="{{ member_form.prefix }}-DELETE" 
+                            class="rounded border-gray-300 text-blue-600 focus:ring-blue-500 mr-2">
+                        Șterge
+                    </label>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Butoane -->
+    <div class="flex justify-end space-x-4">
+        <a href="{% if company %}{% url 'company_detail' company.pk %}{% else %}{% url 'company_list' %}{% endif %}" 
+            class="px-4 py-2 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-50">
+            Anulează
+        </a>
+        <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md">
+            <i class="fas fa-save mr-1"></i>
+            {% if company %}Actualizează{% else %}Salvează{% endif %}
+        </button>
+    </div>
+</form>
+{% endblock %}

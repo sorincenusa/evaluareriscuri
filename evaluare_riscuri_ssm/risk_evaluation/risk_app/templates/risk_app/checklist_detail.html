@@ -1,0 +1,65 @@
+{% extends 'risk_app/base.html' %}
+
+{% block title %}{{ checklist.name }} - Evaluare Riscuri SSM{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <nav class="text-sm text-gray-500 mb-2">
+        <a href="{% url 'checklist_list' %}" class="hover:text-blue-600">Liste verificare</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-800">{{ checklist.name }}</span>
+    </nav>
+    
+    <div class="flex justify-between items-start">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-800">{{ checklist.name }}</h1>
+            <p class="text-gray-500">{{ checklist.items.count }} factori de risc</p>
+        </div>
+        <a href="{% url 'checklist_item_create' checklist.pk %}" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md">
+            <i class="fas fa-plus mr-1"></i> Adaugă element
+        </a>
+    </div>
+</div>
+
+<!-- Tab-uri pe componente -->
+<div class="bg-white rounded-lg shadow" x-data="{ activeTab: '{% if components %}{{ components.0.name }}{% endif %}' }">
+    <div class="border-b border-gray-200">
+        <nav class="flex -mb-px overflow-x-auto">
+            {% for component in components %}
+            <button 
+                @click="activeTab = '{{ component.name }}'"
+                :class="activeTab === '{{ component.name }}' ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700'"
+                class="whitespace-nowrap py-4 px-6 border-b-2 font-medium text-sm">
+                {{ component.name }}
+            </button>
+            {% endfor %}
+        </nav>
+    </div>
+    
+    {% for component, items in items_by_component.items %}
+    <div x-show="activeTab === '{{ component.name }}'" x-cloak class="p-4">
+        {% if items %}
+        <div class="space-y-3">
+            {% for item in items %}
+            <div class="p-4 border border-gray-200 rounded-lg">
+                <div class="flex justify-between">
+                    <div>
+                        <p class="text-sm text-blue-600">{{ item.risk_type.name }}</p>
+                        <p class="text-gray-800 mt-1">{{ item.description }}</p>
+                    </div>
+                    <div class="text-sm text-gray-500">
+                        G:{{ item.default_severity }} / P:{{ item.default_probability }}
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-8 text-gray-500">
+            <p>Nu există elemente pentru această componentă.</p>
+        </div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

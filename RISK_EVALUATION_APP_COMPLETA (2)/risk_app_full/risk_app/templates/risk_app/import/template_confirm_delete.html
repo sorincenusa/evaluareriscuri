@@ -1,0 +1,31 @@
+{% extends 'risk_app/base.html' %}
+
+{% block title %}Șterge Template - Evaluare Riscuri SSM{% endblock %}
+
+{% block content %}
+<div class="max-w-xl mx-auto">
+    <div class="bg-white rounded-lg shadow-sm p-6">
+        <div class="text-center">
+            <div class="inline-flex items-center justify-center w-16 h-16 bg-red-100 rounded-full mb-4">
+                <i class="fas fa-exclamation-triangle text-3xl text-red-600"></i>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">Șterge template-ul?</h1>
+            <p class="text-gray-600 mb-6">
+                Ești sigur că vrei să ștergi template-ul <strong>{{ template.name }}</strong>?
+            </p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="flex justify-center gap-3">
+                <a href="{% url 'template_list' %}" class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+                    Anulează
+                </a>
+                <button type="submit" class="px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700">
+                    <i class="fas fa-trash mr-2"></i>Șterge
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

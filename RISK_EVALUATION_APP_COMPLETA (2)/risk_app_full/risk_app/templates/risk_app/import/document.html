@@ -1,0 +1,71 @@
+{% extends 'risk_app/base.html' %}
+
+{% block title %}Import Document - Evaluare Riscuri SSM{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <nav class="text-sm text-gray-500 mb-4">
+        <a href="{% url 'import_dashboard' %}" class="hover:text-blue-600">Import</a>
+        <span class="mx-2">/</span>
+        <span class="text-gray-900">Import Document cu AI</span>
+    </nav>
+
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">
+        <i class="fas fa-robot mr-2 text-purple-600"></i>
+        Import Document cu AI
+    </h1>
+
+    <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+        <div class="flex">
+            <i class="fas fa-info-circle text-yellow-600 mt-1 mr-3"></i>
+            <div>
+                <p class="text-sm text-yellow-800">
+                    <strong>Cum funcționează:</strong> Încarcă un document și AI-ul va extrage automat 
+                    factorii de risc identificați. Vei putea revizui și ajusta datele înainte de import.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        <div class="bg-white rounded-lg shadow-sm p-6 mb-6">
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Document *</label>
+                    <input type="file" name="document" accept=".pdf,.docx,.doc,.txt" required
+                           class="mt-1 block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-purple-50 file:text-purple-700 hover:file:bg-purple-100">
+                    <p class="text-xs text-gray-500 mt-1">Formate acceptate: PDF, DOCX, TXT (max 10MB)</p>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Companie *</label>
+                    <select name="company" required class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                        <option value="">-- Selectează compania --</option>
+                        {% for company in companies %}
+                        <option value="{{ company.pk }}">{{ company.name }}</option>
+                        {% endfor %}
+                        <option value="new">+ Crează companie nouă</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">API Key Anthropic (opțional)</label>
+                    <input type="password" name="api_key" placeholder="sk-ant-..."
+                           class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                    <p class="text-xs text-gray-500 mt-1">Lasă gol pentru a folosi cheia din configurare</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex justify-end gap-3">
+            <a href="{% url 'import_dashboard' %}" class="px-6 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200">
+                Anulează
+            </a>
+            <button type="submit" class="px-6 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700">
+                <i class="fas fa-upload mr-2"></i>Analizează Document
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}
