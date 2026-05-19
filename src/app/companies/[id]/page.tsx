@@ -4,20 +4,23 @@ import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card'
 import { PlusCircle, ArrowLeft, Briefcase, Users } from 'lucide-react'
+import { Company, Workplace } from '@/lib/types'
 
 export default async function CompanyDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await createClient()
 
-  const { data: company, error } = await supabase
+  const { data, error } = await supabase
     .from('companies')
     .select('*, workplaces(*)')
     .eq('id', id)
     .single()
 
-  if (!company || error) {
+  if (!data || error) {
     return redirect('/')
   }
+
+  const company = data as Company & { workplaces: Workplace[] }
 
   return (
     <div className="container mx-auto py-10 px-4">
@@ -60,7 +63,7 @@ export default async function CompanyDetailPage({ params }: { params: Promise<{ 
             <Briefcase className="mr-2 h-5 w-5" /> Posturi de Lucru
           </h2>
           <div className="grid gap-4">
-            {company.workplaces?.map((wp: any) => (
+            {company.workplaces?.map((wp: Workplace) => (
               <Card key={wp.id} className="hover:shadow-md transition-shadow">
                 <CardContent className="p-6 flex justify-between items-center">
                   <div>

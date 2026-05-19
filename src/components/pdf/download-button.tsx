@@ -4,8 +4,15 @@ import { PDFDownloadLink } from '@react-pdf/renderer';
 import { WorkplaceReport } from './workplace-report';
 import { Button } from '@/components/ui/button';
 import { FileDown } from 'lucide-react';
+import { Workplace, RiskFactor } from '@/lib/types';
 
-export default function PDFDownloadButton({ workplace, ngr, riskFactors }: any) {
+interface PDFDownloadButtonProps {
+  workplace: Workplace & { company: { name: string } };
+  ngr: number;
+  riskFactors: RiskFactor[];
+}
+
+export default function PDFDownloadButton({ workplace, ngr, riskFactors }: PDFDownloadButtonProps) {
   return (
     <PDFDownloadLink
       document={<WorkplaceReport workplace={workplace} ngr={ngr} riskFactors={riskFactors} />}

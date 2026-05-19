@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, use } from 'react'
+import { useState, useEffect, use, useMemo } from 'react'
 import { createClient } from '@/utils/supabase/client'
 import { useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
@@ -8,13 +8,14 @@ import { Label } from '@/components/ui/label'
 import { Card, CardHeader, CardTitle, CardContent, CardFooter } from '@/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
+import { RiskComponent, RiskType } from '@/lib/types'
 
 export default function NewRiskFactorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params)
   const router = useRouter()
   const [loading, setLoading] = useState(false)
-  const [components, setComponents] = useState<any[]>([])
-  const [riskTypes, setRiskTypes] = useState<any[]>([])
+  const [components, setComponents] = useState<RiskComponent[]>([])
+  const [riskTypes, setRiskTypes] = useState<RiskType[]>([])
   const [selectedComponent, setSelectedComponent] = useState('')
   const [selectedRiskType, setSelectedRiskType] = useState('')
   const [description, setDescription] = useState('')
@@ -22,15 +23,15 @@ export default function NewRiskFactorPage({ params }: { params: Promise<{ id: st
   const [probability, setProbability] = useState(3)
   const [riskValue, setRiskValue] = useState(3)
 
-  const supabase = createClient()
+  const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
     async function fetchData() {
       const { data: comps } = await supabase.from('risk_components').select('*').order('order')
-      if (comps) setComponents(comps)
+      if (comps) setComponents(comps as RiskComponent[])
     }
     fetchData()
-  }, [])
+  }, [supabase])
 
   useEffect(() => {
     if (selectedComponent) {
@@ -39,11 +40,11 @@ export default function NewRiskFactorPage({ params }: { params: Promise<{ id: st
           .from('risk_types')
           .select('*')
           .eq('component_id', selectedComponent)
-        if (types) setRiskTypes(types)
+        if (types) setRiskTypes(types as RiskType[])
       }
       fetchTypes()
     }
-  }, [selectedComponent])
+  }, [selectedComponent, supabase])
 
   useEffect(() => {
     async function updateRiskValue() {

@@ -1,4 +1,5 @@
 import { Document, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
+import { Workplace, RiskFactor } from '@/lib/types';
 
 const styles = StyleSheet.create({
   page: {
@@ -65,13 +66,19 @@ const styles = StyleSheet.create({
   }
 });
 
-export const WorkplaceReport = ({ workplace, ngr, riskFactors }: any) => (
+interface WorkplaceReportProps {
+  workplace: Workplace & { company?: { name: string } };
+  ngr: number;
+  riskFactors: RiskFactor[];
+}
+
+export const WorkplaceReport = ({ workplace, ngr, riskFactors }: WorkplaceReportProps) => (
   <Document>
     <Page size="A4" style={styles.page}>
       <Text style={styles.title}>FIȘA DE EVALUARE A LOCULUI DE MUNCĂ</Text>
 
       <View style={styles.section}>
-        <Text>Unitatea: {workplace.company.name}</Text>
+        <Text>Unitatea: {workplace.company?.name}</Text>
         <Text>Loc de muncă: {workplace.title}</Text>
       </View>
 
@@ -83,7 +90,7 @@ export const WorkplaceReport = ({ workplace, ngr, riskFactors }: any) => (
           <View style={[styles.tableColHeader, { width: '10%' }]}><Text>P</Text></View>
           <View style={[styles.tableColHeader, { width: '10%' }]}><Text>R</Text></View>
         </View>
-        {riskFactors.map((f: any, index: number) => (
+        {riskFactors.map((f: RiskFactor, index: number) => (
           <View key={f.id} style={styles.tableRow}>
             <View style={[styles.tableCol, { width: '5%' }]}><Text>{index + 1}</Text></View>
             <View style={styles.descCol}><Text>{f.description}</Text></View>

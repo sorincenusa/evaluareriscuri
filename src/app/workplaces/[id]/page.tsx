@@ -8,12 +8,13 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { calculateNGR, interpretRiskLevel } from '@/lib/risk-calculations'
 import { PlusCircle, ArrowLeft } from 'lucide-react'
 import PDFClientWrapper from '@/components/pdf/client-wrapper'
+import { Workplace, RiskFactor } from '@/lib/types'
 
 export default async function WorkplacePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
   const supabase = await createClient()
 
-  const { data: workplace, error } = await supabase
+  const { data, error } = await supabase
     .from('workplaces')
     .select(`
       *,
@@ -27,11 +28,16 @@ export default async function WorkplacePage({ params }: { params: Promise<{ id: 
     .eq('id', id)
     .single()
 
-  if (!workplace || error) {
+  if (!data || error) {
     return redirect('/')
   }
 
-  const riskValues = workplace.risk_factors.map((f: any) => f.risk_value)
+  const workplace = data as Workplace & {
+    company: { name: string },
+    risk_factors: (RiskFactor & { component: { name: string }, risk_type: { name: string } })[]
+  }
+
+  const riskValues = workplace.risk_factors.map((f) => f.risk_value)
   const ngr = calculateNGR(riskValues)
 
   return (
@@ -96,11 +102,11 @@ export default async function WorkplacePage({ params }: { params: Promise<{ id: 
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {workplace.risk_factors.map((factor: any) => (
+                {workplace.risk_factors.map((factor) => (
                   <TableRow key={factor.id}>
                     <TableCell className="font-medium">F{factor.order_index}</TableCell>
                     <TableCell>
-                      <div className="font-semibold text-xs text-muted-foreground uppercase">{factor.component.name}</div>
+                      <div className="font-semibold text-xs text-muted-foreground uppercase">{factor.component?.name}</div>
                       <div className="mt-1">{factor.description}</div>
                     </TableCell>
                     <TableCell className="text-center">{factor.severity}</TableCell>
